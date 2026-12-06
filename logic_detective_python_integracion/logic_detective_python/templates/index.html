@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Logic Detective · Diagnóstico y Farmacia</title>
+<style>
+:root{--bg:#eef3f8;--card:#fff;--ink:#17243a;--muted:#5b6b82;--line:#e1e8f0;--brand:#102b4e;--accent:#1266ad;
+--ok:#0f7b4f;--okbg:#e3f5ec;--warn:#9a6200;--warnbg:#fff3d6;--bad:#b3261e;--badbg:#fde8e6;--info:#1266ad;--infobg:#e4f0fb}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45}
+header{background:var(--brand);color:#fff;padding:22px 7%}
+header h1{margin:0;font-size:26px}header p{margin:4px 0 0;opacity:.8}
+main{max-width:1050px;margin:24px auto;padding:0 16px 40px}
+.card{background:var(--card);border-radius:14px;padding:18px 20px;margin:14px 0;box-shadow:0 1px 3px rgba(16,43,78,.08)}
+.card h2{margin:0 0 12px;font-size:17px}.card h3{margin:16px 0 8px;font-size:14px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+select{padding:10px 12px;border:1px solid var(--line);border-radius:8px;font-size:15px;background:#fff;min-width:230px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px;border-bottom:2px solid var(--line)}
+.tab{background:none;border:0;padding:10px 16px;font-size:15px;cursor:pointer;color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-2px;border-radius:6px 6px 0 0}
+.tab:hover{background:var(--bg)}.tab.on{color:var(--accent);border-bottom-color:var(--accent);font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.stat{background:var(--bg);border-radius:10px;padding:10px 12px}.stat small{display:block;color:var(--muted);font-size:12px}.stat b{font-size:16px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:var(--infobg);color:var(--info);padding:4px 10px;border-radius:999px;font-size:13px}
+.chip.signo{background:var(--warnbg);color:var(--warn)}.chip.laboratorio{background:#ece6fb;color:#5b3fb0}.chip.ok{background:var(--okbg);color:var(--ok)}
+.badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:600}
+.b-alto{background:var(--infobg);color:var(--info)}.b-medio{background:var(--warnbg);color:var(--warn)}.b-bajo,.b-sin_evaluar{background:#eceff3;color:var(--muted)}
+.b-desc{background:var(--badbg);color:var(--bad)}.b-ok{background:var(--okbg);color:var(--ok)}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.table-wrap{overflow-x:auto}
+.callout{border-radius:10px;padding:12px 14px;margin:10px 0}
+.c-info{background:var(--infobg);color:#0b4a7c}.c-warn{background:var(--warnbg);color:#6b4400}.c-bad{background:var(--badbg);color:#8c1d16}.c-ok{background:var(--okbg);color:#0a5a3a}
+.hero{display:flex;gap:16px;align-items:center;flex-wrap:wrap;background:linear-gradient(135deg,#102b4e,#1266ad);color:#fff;border-radius:12px;padding:16px 20px}
+.hero .big{font-size:24px;font-weight:700}.hero small{opacity:.8;display:block}
+.dx{padding:10px 0;border-bottom:1px solid var(--line)}.dx:last-child{border:0}
+.dx-top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:6px}.bar>i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.dx.out .bar>i{background:#c9d1db}.dx.out .nm{text-decoration:line-through;color:var(--muted)}
+.muted{color:var(--muted)}.empty{color:var(--muted);padding:8px 0}
+details{margin-top:14px}summary{cursor:pointer;color:var(--muted);font-size:13px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f4f7fa;padding:12px;border-radius:8px;font-size:12px}
+.spin{color:var(--muted);padding:14px 0}
+.btn{padding:9px 16px;border:0;border-radius:8px;background:var(--accent);color:#fff;font-size:14px;cursor:pointer;font-family:inherit}
+.btn:hover{filter:brightness(.93)}.btn:disabled{opacity:.6;cursor:wait}.btn.sec{background:#e7eef6;color:var(--accent)}.btn.danger{background:var(--badbg);color:var(--bad)}
+fieldset{border:1px solid var(--line);border-radius:10px;margin:14px 0;padding:6px 14px 14px;min-width:0}
+legend{font-weight:600;font-size:14px;padding:0 6px}
+label.f{display:block;font-size:13px;color:var(--muted);margin-bottom:3px}
+input[type=text],input[type=number]{padding:9px 10px;border:1px solid var(--line);border-radius:8px;font-size:14px;width:100%;font-family:inherit}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.fgrid select,.fila select{min-width:0;width:100%;padding:9px 10px;font-size:14px}
+.chip.pick{border:1px solid var(--line);background:#fff;color:var(--muted);cursor:pointer;font:inherit;font-size:13px}
+.chip.pick:hover{border-color:var(--accent)}.chip.pick.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.otro{display:flex;gap:6px;margin-top:8px;max-width:440px}
+.fila{display:flex;gap:6px;margin:6px 0}.fila>*{flex:1;min-width:0}
+.fila .x{flex:0 0 38px;border:0;background:var(--badbg);color:var(--bad);border-radius:8px;cursor:pointer}
+.hint{font-size:12px;color:var(--muted);margin:2px 0 8px}
+.acciones{display:flex;gap:10px;align-items:center;margin-top:16px}
+footer{text-align:center;color:var(--muted);font-size:13px;margin-top:24px}
+</style>
+</head>
+<body>
+<header><h1>Logic Detective</h1><p>Diagnóstico y Farmacia · Simulación académica con datos ficticios</p></header>
+<main>
+  <div class="card">
+    <div class="toolbar">
+      <label for="casos"><b>Caso</b></label>
+      <select id="casos" aria-label="Seleccionar caso"></select>
+      <span id="estado" class="muted"></span>
+    </div>
+    <div class="tabs" role="tablist">
+      <button class="tab on" data-tab="investigacion">Expediente</button>
+      <button class="tab" data-tab="diagnostico">Diagnóstico</button>
+      <button class="tab" data-tab="medicamentos">Medicamentos</button>
+      <button class="tab" data-tab="bitacora">Bitácora</button>
+      <button class="tab" data-tab="nuevo">+ Nuevo caso</button>
+    </div>
+    <div id="vista"></div>
+  </div>
+  <footer>Farmacia Grupo 12 · No sustituye la valoración de un profesional de salud</footer>
+</main>
+
+<script>
+const $ = s => document.querySelector(s);
+const sel = $('#casos'), vista = $('#vista'), estado = $('#estado');
+const cache = {};
+let tab = 'investigacion', vocab = null, formNodo = null;
+
+/* ---------- utilidades (todo se inserta como texto: sin riesgo de inyección HTML) ---------- */
+const humano = s => { s = String(s ?? '').replace(/_/g, ' ').trim(); return s ? s[0].toUpperCase() + s.slice(1) : s; };
+function el(tag, attrs, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null) continue;
+    if (k === 'class') n.className = v;
+    else if (k.startsWith('on')) n.addEventListener(k.slice(2), v);
+    else if (k === 'value') n.value = v;
+    else n.setAttribute(k, v);
+  }
+  for (const k of kids.flat()) if (k != null) n.append(k.nodeType ? k : document.createTextNode(k));
+  return n;
+}
+const chip = (t, cls = '') => el('span', { class: 'chip ' + cls }, humano(t));
+const badge = (t, cls) => el('span', { class: 'badge ' + cls }, humano(t));
+const stat = (l, v) => el('div', { class: 'stat' }, el('small', {}, l), el('b', {}, v));
+const callout = (cls, ...k) => el('div', { class: 'callout ' + cls }, ...k);
+function tabla(cols, filas) {
+  if (!filas.length) return el('div', { class: 'empty' }, 'Sin registros.');
+  return el('div', { class: 'table-wrap' }, el('table', {},
+    el('thead', {}, el('tr', {}, cols.map(c => el('th', {}, c)))),
+    el('tbody', {}, filas.map(f => el('tr', {}, f.map(c => el('td', {}, c)))))));
+}
+const crudo = d => el('details', {}, el('summary', {}, 'Ver respuesta JSON'), el('pre', {}, JSON.stringify(d, null, 2)));
+
+/* ---------- vistas ---------- */
+function vExpediente(d) {
+  const p = d.paciente, box = el('div', {});
+  box.append(
+    el('h3', {}, 'Paciente'),
+    el('div', { class: 'grid' },
+      stat('Nombre', humano(p.nombre)), stat('Edad', p.edad + ' años'),
+      stat('Peso', p.peso_kg + ' kg'), stat('Embarazo', humano(p.embarazo)),
+      stat('Motivo de consulta', humano(p.motivo))));
+  if (d.pista) box.append(callout('c-info', el('b', {}, 'Pista: '), d.pista));
+  box.append(el('h3', {}, 'Evidencias'));
+  const tipos = [...new Set(d.evidencias.map(e => e.tipo))];
+  if (!tipos.length) box.append(el('div', { class: 'empty' }, 'Sin evidencias.'));
+  tipos.forEach(t => box.append(el('div', { style: 'margin:8px 0' },
+    el('div', { class: 'muted', style: 'font-size:13px;margin-bottom:4px' }, humano(t)),
+    el('div', { class: 'chips' }, d.evidencias.filter(e => e.tipo === t).map(e => chip(e.evidencia, t))))));
+  box.append(el('h3', {}, 'Antecedentes'),
+    tabla(['Categoría', 'Valor'], d.antecedentes.map(a => [humano(a.categoria), humano(a.valor)])),
+    el('h3', {}, 'Declaraciones'),
+    tabla(['Fuente', 'Afirmación', 'Valor'], d.declaraciones.map(x => [humano(x.fuente), humano(x.afirmacion), humano(x.valor)])),
+    el('h3', {}, 'Pruebas'),
+    tabla(['Prueba', 'Resultado', 'Interpretación'], d.pruebas.map(x => [humano(x.prueba), humano(x.resultado), humano(x.interpretacion)])),
+    crudo(d));
+  if (d.personalizado) box.append(el('div', { style: 'margin-top:14px' },
+    el('button', { type: 'button', class: 'btn danger', onclick: () => eliminar(p.caso) }, 'Eliminar este caso')));
+  return box;
+}
+
+function vDiagnostico(d) {
+  const f = d.diagnostico_final, box = el('div', {});
+  const sinDx = f.enfermedad === 'requiere_evaluacion_medica';
+  box.append(el('h3', {}, 'Diagnóstico más probable'),
+    el('div', { class: 'hero' },
+      el('div', {}, el('small', {}, sinDx ? 'Resultado' : 'Enfermedad'), el('div', { class: 'big' }, humano(f.enfermedad))),
+      el('div', {}, el('small', {}, 'Puntaje'), el('div', { class: 'big' }, String(f.puntaje)))));
+  box.append(el('h3', {}, 'Evaluación de candidatas'));
+  const max = Math.max(1, ...d.evaluacion.map(x => x.puntaje));
+  if (!d.evaluacion.length) box.append(el('div', { class: 'empty' }, 'Sin enfermedades candidatas.'));
+  d.evaluacion.forEach(x => {
+    const fila = el('div', { class: 'dx' + (x.descartado ? ' out' : '') },
+      el('div', { class: 'dx-top' },
+        el('span', { class: 'nm' }, el('b', {}, humano(x.enfermedad))),
+        el('span', {}, x.descartado ? badge('descartado', 'b-desc') : badge(x.nivel, 'b-' + x.nivel), ' ', el('span', { class: 'muted' }, x.puntaje + ' pts'))),
+      el('div', { class: 'bar' }, el('i', { style: 'width:' + Math.round(100 * x.puntaje / max) + '%' })));
+    if (x.razones.length) fila.append(el('div', { class: 'muted', style: 'font-size:13px;margin-top:4px' }, 'Descartado por: ', x.razones.map(humano).join(', ')));
+    box.append(fila);
+  });
+  box.append(el('h3', {}, 'Contradicciones detectadas'));
+  if (!d.contradicciones.length) box.append(callout('c-ok', 'No se detectaron contradicciones.'));
+  d.contradicciones.forEach(c => {
+    let txt;
+    if (c.tipo === 'evidencia_vs_declaracion')
+      txt = [el('b', {}, humano(c.fuente)), ' declara «', humano(c.afirmacion), ': ', c.valor, '», pero la evidencia registra «', humano(c.evidencia), '».'];
+    else if (c.tipo === 'declaracion_vs_declaracion')
+      txt = [humano(c.afirmacion), ': ', el('b', {}, humano(c.fuente_1)), ' dice «', c.valor_1, '» y ', el('b', {}, humano(c.fuente_2)), ' dice «', c.valor_2, '».'];
+    else txt = [c.texto];
+    box.append(callout('c-warn', ...txt));
+  });
+  box.append(crudo(d));
+  return box;
+}
+
+function razonTexto(m) {
+  const det = m.detalle.map(humano).join(', ');
+  const base = { condicion_del_caso: 'Contraindicado por el caso', condicion: 'Contraindicado por condición del paciente',
+                 alergia: 'Alergia', interaccion: 'Interacción con medicamento actual' }[m.motivo] || humano(m.motivo);
+  return det ? base + ': ' + det : base;
+}
+
+function vMedicamentos(d) {
+  const box = el('div', {}), r = d.referencia_medica;
+  if (r && r.requerida)
+    box.append(callout('c-bad', el('b', {}, 'Requiere referencia médica. '),
+      'Motivo: ' + humano(r.motivo) + '. Por seguridad no se sugiere ningún medicamento hasta que lo valore un profesional.'));
+  box.append(el('h3', {}, 'Diagnóstico considerado'),
+    el('div', { class: 'grid' }, stat('Enfermedad', humano(d.diagnostico.enfermedad)), stat('Puntaje', String(d.diagnostico.puntaje))),
+    el('h3', {}, 'Medicamentos seguros'));
+  if (d.seguros.length) box.append(el('div', { class: 'chips' }, d.seguros.map(m => chip(m, 'ok'))));
+  else box.append(el('div', { class: 'empty' }, r && r.requerida
+    ? 'Ninguno: la referencia médica bloquea las sugerencias.'
+    : 'No hay medicamentos seguros indicados para este diagnóstico.'));
+  box.append(el('h3', {}, 'Medicamentos descartados'),
+    tabla(['Medicamento', 'Razón'], d.descartados.map(m => [el('b', {}, humano(m.medicamento)), razonTexto(m)])),
+    crudo(d));
+  return box;
+}
+
+function vBitacora(d) {
+  return el('div', {}, el('h3', {}, 'Consultas registradas'),
+    tabla(['#', 'Fecha (UTC)', 'Usuario', 'Acción'], d.bitacora.map(b => [String(b.id), b.fecha, b.usuario, humano(b.accion)])),
+    crudo(d));
+}
+
+/* ---------- formulario "Nuevo caso" ---------- */
+function selectEl(opciones, def) {
+  const s = el('select', {}, opciones.map(o => el('option', { value: o }, humano(o))));
+  if (def) s.value = def;
+  return s;
+}
+function chipPicker(opciones) {
+  const marcados = new Set();
+  const cont = el('div', { class: 'chips' });
+  const dibujar = () => cont.replaceChildren(...[...new Set([...opciones, ...marcados])].map(o =>
+    el('button', { type: 'button', class: 'chip pick' + (marcados.has(o) ? ' on' : ''),
+      onclick: () => { marcados.has(o) ? marcados.delete(o) : marcados.add(o); dibujar(); } }, humano(o))));
+  const otro = el('input', { type: 'text', placeholder: 'Otro…', 'aria-label': 'Añadir otro valor',
+    onkeydown: e => { if (e.key === 'Enter') { e.preventDefault(); anadir(); } } });
+  const anadir = () => { const v = otro.value.trim(); if (v) { marcados.add(v); otro.value = ''; dibujar(); } };
+  dibujar();
+  return { nodo: el('div', {}, cont, el('div', { class: 'otro' }, otro,
+             el('button', { type: 'button', class: 'btn sec', onclick: anadir }, 'Añadir'))),
+           valores: () => [...marcados] };
+}
+function filas(cols) {
+  const cont = el('div', {});
+  const agregar = () => {
+    const ins = cols.map(c => c.opciones ? selectEl(c.opciones)
+      : el('input', { type: 'text', placeholder: c.ph, list: c.list, value: c.def || '', 'aria-label': c.ph }));
+    const f = el('div', { class: 'fila' }, ins,
+      el('button', { type: 'button', class: 'x', title: 'Quitar fila', onclick: () => f.remove() }, '✕'));
+    f._ins = ins; cont.append(f);
+  };
+  agregar();
+  return { nodo: el('div', {}, cont, el('button', { type: 'button', class: 'btn sec', onclick: agregar }, '+ Agregar fila')),
+    valores: () => [...cont.children]
+      .map(f => Object.fromEntries(cols.map((c, i) => [c.k, f._ins[i].value.trim()])))
+      .filter(o => cols.some(c => !c.opciones && !c.def && o[c.k])) };
+}
+
+function vForm() {
+  if (formNodo) return formNodo;
+  if (!vocab) return callout('c-bad', 'No se pudo cargar el vocabulario del motor. Recarga la página.');
+  const V = vocab;
+  const dl = (id, vals) => el('datalist', { id }, vals.map(v => el('option', { value: v })));
+  const campo = (etq, nodo) => el('div', {}, el('label', { class: 'f' }, etq), nodo);
+  const fs = (t, ayuda, ...k) => el('fieldset', {}, el('legend', {}, t), ayuda ? el('div', { class: 'hint' }, ayuda) : null, ...k);
+  const nombre = el('input', { type: 'text', required: '', maxlength: '40', placeholder: 'Ej. Ana López' });
+  const edad = el('input', { type: 'number', required: '', min: '0', max: '120', step: '1', placeholder: 'Años' });
+  const peso = el('input', { type: 'number', required: '', min: '1', max: '400', step: '0.1', placeholder: 'kg' });
+  const embarazo = el('select', {}, el('option', { value: 'no' }, 'No'), el('option', { value: 'si' }, 'Sí'));
+  const motivo = el('input', { type: 'text', placeholder: 'Ej. fiebre y dolor de cuerpo' });
+  const sin = chipPicker(V.sintomas), sig = chipPicker(V.signos), lab = chipPicker(V.laboratorio);
+  const ale = chipPicker(V.alergias), cro = chipPicker(V.cronicas), med = chipPicker(V.medicamentos);
+  const ant = filas([{ k: 'categoria', opciones: V.antecedentes.categorias }, { k: 'valor', ph: 'Valor (ej. mosquitos)', list: 'dl-antv' }]);
+  const dec = filas([{ k: 'fuente', opciones: ['paciente', 'familiar'] },
+    { k: 'afirmacion', ph: 'Afirmación (ej. tiene_fiebre)', list: 'dl-afirm' },
+    { k: 'valor', ph: 'si / no', list: 'dl-valor', def: 'si' }]);
+  const pru = filas([{ k: 'prueba', ph: 'Prueba', list: 'dl-prueba' }, { k: 'resultado', ph: 'Resultado', list: 'dl-result' },
+    { k: 'interpretacion', ph: 'Interpretación (opcional)', list: 'dl-interp' }]);
+  const msg = el('div', {});
+  const boton = el('button', { type: 'submit', class: 'btn' }, 'Registrar caso');
+
+  const form = el('form', {},
+    callout('c-info', 'El motor evalúa automáticamente todas las enfermedades que conoce: mientras más evidencias registres, más preciso será el resultado. ',
+      el('b', {}, 'Usa solo datos ficticios.')),
+    fs('Paciente', null, el('div', { class: 'fgrid' }, campo('Nombre', nombre), campo('Edad', edad), campo('Peso (kg)', peso),
+      campo('Embarazo', embarazo), campo('Motivo de consulta', motivo))),
+    fs('Síntomas', 'Toca para marcar. Si no está en la lista, escríbelo en «Otro».', sin.nodo),
+    fs('Signos', null, sig.nodo),
+    fs('Laboratorio', null, lab.nodo),
+    fs('Antecedentes y factores de riesgo', 'Escribe los números con palabras (p. ej. «tres días»).', ant.nodo),
+    fs('Declaraciones', 'Lo que dicen el paciente o un familiar; el motor las contrasta con la evidencia.', dec.nodo),
+    fs('Resultados de pruebas', null, pru.nodo),
+    fs('Alergias', 'Si no marcas ninguna se registra «ninguna».', ale.nodo),
+    fs('Enfermedades crónicas', null, cro.nodo),
+    fs('Medicamentos que ya usa', null, med.nodo),
+    el('div', { class: 'acciones' }, boton), msg,
+    dl('dl-antv', V.antecedentes.valores), dl('dl-afirm', V.declaraciones.map(x => x.afirmacion)), dl('dl-valor', ['si', 'no']),
+    dl('dl-prueba', V.pruebas.map(p => p.prueba)), dl('dl-result', [...new Set(V.pruebas.flatMap(p => p.resultados))]),
+    dl('dl-interp', V.interpretaciones));
+
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const ev = (tipo, arr) => arr.map(x => ({ tipo, evidencia: x }));
+    const body = {
+      nombre: nombre.value.trim(), edad: edad.value === '' ? null : Number(edad.value),
+      peso_kg: peso.value === '' ? null : Number(peso.value), embarazo: embarazo.value, motivo: motivo.value.trim(),
+      evidencias: [].concat(ev('sintoma', sin.valores()), ev('signo', sig.valores()), ev('laboratorio', lab.valores())),
+      antecedentes: ant.valores(), declaraciones: dec.valores(), pruebas: pru.valores(),
+      alergias: ale.valores(), cronicas: cro.valores(), medicamentos_actuales: med.valores() };
+    boton.disabled = true; msg.replaceChildren();
+    try {
+      const r = await fetch('/api/casos', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(d.error || ('HTTP ' + r.status));
+      formNodo = null;           // el próximo «Nuevo caso» empieza en blanco
+      await cargarCasos(d.caso);
+      irA('diagnostico');
+    } catch (err) {
+      msg.replaceChildren(callout('c-bad', el('b', {}, 'No se pudo registrar: '), err.message));
+    } finally { boton.disabled = false; }
+  });
+  return (formNodo = form);
+}
+
+async function eliminar(caso) {
+  if (!confirm('¿Eliminar el caso «' + humano(caso) + '»? Esta acción no se puede deshacer.')) return;
+  try {
+    const r = await fetch('/api/casos/' + caso, { method: 'DELETE' });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.error || ('HTTP ' + r.status));
+    for (const k of Object.keys(cache)) if (k.startsWith(caso + '/')) delete cache[k];
+    await cargarCasos();
+    irA('investigacion');
+  } catch (e) { vista.replaceChildren(callout('c-bad', el('b', {}, 'Error: '), e.message)); }
+}
+
+const vistas = { investigacion: vExpediente, diagnostico: vDiagnostico, medicamentos: vMedicamentos, bitacora: vBitacora };
+
+/* ---------- carga ---------- */
+async function pedir(url) {
+  const r = await fetch(url);
+  let d = {}; try { d = await r.json(); } catch (_) {}
+  if (!r.ok) throw new Error(d.error || ('HTTP ' + r.status));
+  return d;
+}
+async function mostrar() {
+  if (tab === 'nuevo') { vista.replaceChildren(vForm()); return; }
+  const caso = sel.value, miTab = tab;
+  if (!caso) return;
+  const clave = caso + '/' + miTab;
+  // Si el usuario cambia de pestaña o de caso mientras esperamos, esta respuesta ya no aplica.
+  const vigente = () => tab === miTab && sel.value === caso;
+  vista.replaceChildren(el('div', { class: 'spin' }, 'Consultando al motor Prolog…'));
+  try {
+    // La bitácora no se cachea para que siempre muestre lo último.
+    if (miTab === 'bitacora' || !cache[clave]) cache[clave] = await pedir('/api/casos/' + caso + '/' + miTab);
+    if (vigente()) vista.replaceChildren(vistas[miTab](cache[clave]));
+  } catch (e) {
+    if (vigente()) vista.replaceChildren(callout('c-bad', el('b', {}, 'Error: '), e.message));
+  }
+}
+
+function irA(nombre) {
+  document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x.dataset.tab === nombre));
+  tab = nombre; mostrar();
+}
+async function cargarCasos(elegir) {
+  const d = await pedir('/api/casos');
+  sel.replaceChildren(...d.casos.map(c => el('option', { value: c }, humano(c))));
+  if (elegir) sel.value = elegir;
+}
+document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => irA(b.dataset.tab)));
+sel.addEventListener('change', () => tab === 'nuevo' ? irA('investigacion') : mostrar());
+
+(async function init() {
+  try {
+    await cargarCasos();
+    vocab = await pedir('/api/vocabulario');
+    estado.textContent = '● Motor Prolog conectado';
+    estado.style.color = 'var(--ok)';
+    mostrar();
+  } catch (e) {
+    estado.textContent = '● Sin conexión con el motor';
+    estado.style.color = 'var(--bad)';
+    vista.replaceChildren(callout('c-bad', el('b', {}, 'Error: '), e.message));
+  }
+})();
+</script>
+</body>
+</html>
