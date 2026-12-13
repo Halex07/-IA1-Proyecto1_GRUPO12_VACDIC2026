@@ -1,0 +1,10 @@
+# Compose para EC2. Se guarda en /home/ubuntu/, FUERA del repositorio.
+services:
+  web:
+    build: /home/ubuntu/ia1
+    container_name: logic_detective
+    ports:
+      - "80:5000"
+    volumes:
+      - /home/ubuntu/datos/logic_detective.sqlite3:/app/logic_detective_python_integracion/logic_detective_python/logic_detective.sqlite3
+    restart: unless-stopped
