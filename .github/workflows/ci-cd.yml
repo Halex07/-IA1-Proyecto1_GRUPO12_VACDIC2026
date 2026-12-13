@@ -1,0 +1,92 @@
+name: CI-CD develop
+
+on:
+  pull_request:
+    branches: [develop]
+  push:
+    branches: [develop]
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    name: Pruebas
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Descargar el codigo
+        uses: actions/checkout@v7
+
+      - name: Instalar Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+
+      - name: Instalar dependencias
+        run: pip install -r logic_detective_python_integracion/logic_detective_python/requirements.txt
+
+      - name: Revisar sintaxis de Python
+        run: python -m compileall -q logic_detective_python_integracion
+
+      - name: Instalar SWI-Prolog
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y swi-prolog-nox
+
+      - name: Revisar sintaxis de Prolog
+        run: |
+          swipl --on-error=status -g halt logic_detective_python_integracion/logic_detective_python/logic_detective.pl < /dev/null
+          swipl --on-error=status -g halt prolog/logic_detective.pl < /dev/null
+
+      - name: Construir con Docker Compose
+        run: docker compose build
+
+      - name: Verificar que la aplicacion responde
+        run: |
+          docker compose up -d
+          code=$(curl -sS -o /dev/null -w "%{http_code}" --retry 10 --retry-delay 3 --retry-all-errors http://localhost:5000/)
+          echo "Respuesta HTTP: $code"
+          test "$code" -lt 500
+
+      - name: Mostrar logs del contenedor
+        if: always()
+        run: docker compose logs
+
+  cd:
+    name: Publicar imagen
+    needs: ci
+    if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Descargar el codigo
+        uses: actions/checkout@v7
+
+      - name: Iniciar sesion en GitHub Container Registry
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Generar etiquetas
+        id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ghcr.io/${{ github.repository_owner }}/logic-detective
+          tags: |
+            type=raw,value=develop
+            type=sha
+
+      - name: Construir y publicar
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: ./Dockerfile
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+
+          
